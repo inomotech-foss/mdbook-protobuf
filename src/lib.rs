@@ -120,7 +120,7 @@ impl FileDescriptor {
         ))
     }
 
-    fn read(&self) -> Result<FileDescriptorSet> {
+    fn read(&self, ctx: &PreprocessorContext) -> Result<FileDescriptorSet> {
         match self {
             Self::Path(p) => read_file_descriptor_set(p),
             Self::BufBuild {
@@ -136,6 +136,7 @@ impl FileDescriptor {
                     .arg(temp_file.path())
                     .arg("--")
                     .arg(src_dir)
+                    .current_dir(&ctx.root)
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -184,7 +185,7 @@ impl Preprocessor for ProtobufPreprocessor {
     fn run(&self, ctx: &PreprocessorContext, mut book: Book) -> Result<Book, Error> {
         let args = ProtobufPreprocessorArgs::new(ctx)?;
 
-        let file_descriptor_set = args.file_descriptor.read()?;
+        let file_descriptor_set = args.file_descriptor.read(ctx)?;
 
         info!("found {} proto files", file_descriptor_set.file.len());
 
